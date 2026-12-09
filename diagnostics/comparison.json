@@ -1,0 +1,34 @@
+{
+  "environment": "Windows native, llama.cpp b13075, 4 threads, sequential after server ready",
+  "timing_scope": "Both timed routing, llama HTTP, parsing and leak filtering. Consecutive runs, v3 then v4.",
+  "memory_scope": "llama-server peak working set (MiB), excludes Python and container",
+  "throughput": "locally retokenized final answer JSON, UTF-8, no special tokens, no judge filter",
+  "official_docker": false,
+  "official_quality_score": null,
+  "v3": {
+    "records": 100,
+    "mean_s": 3.641584227999938,
+    "median_tps": 42.85289005585912,
+    "strict": 98,
+    "leaks": 0,
+    "peak_server_mib": 1012.984375,
+    "total_s": 364.1584227999938,
+    "p95_s": 5.548106700000062,
+    "max_s": 6.628524199999447,
+    "strict_language_leak_pass": 98,
+    "median_answer_tokens_per_s": 33.63811865212715
+  },
+  "v4": {
+    "records": 100,
+    "mean_s": 3.6281581959999674,
+    "median_tps": 41.7804636423661,
+    "strict": 100,
+    "leaks": 0,
+    "peak_server_mib": 921.0546875,
+    "total_s": 362.81581959999676,
+    "p95_s": 5.114178699999684,
+    "max_s": 5.5189670999989175,
+    "strict_language_leak_pass": 100,
+    "median_answer_tokens_per_s": 27.831895843608244
+  }
+}

@@ -1,0 +1,10 @@
+# AI assistance
+
+OpenAI Codex assisted with source review, dataset checks, the hint delimiter fix,
+training scripts and the Kaggle notebook. Training targets come from the organizer's
+public train.csv; this version adds no synthetic examples. Two rows (1257, 1733)
+are excluded from derived training data because their hints/checks are questionable.
+The original CSV files remain unchanged. Codex also assisted with the bilingual
+method cards, routing logic, notebook packaging and native CPU diagnostics in v4.
+The v4 service uses the previously trained Q4_K_M model. See README.md for the
+scope and limitations of local evaluation.
