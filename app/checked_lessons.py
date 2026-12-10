@@ -3,6 +3,7 @@ import re
 from fractions import Fraction
 
 from app.verified_steps import explain, number
+from app.physical_quantities import carnot, chain_rule, diffraction, molality, subnet
 
 
 def capture(pattern, text):
@@ -285,10 +286,10 @@ def recursive_calls(row, t):
 
 
 METHODS = {
-    "math": (geometric_sum, log_integral, observed_white),
-    "physics": (buoyancy, ideal_gas),
-    "informatics": (nested_loop, message_bytes, unsigned, recursive_calls),
-    "chemistry": (copper, chloride, oxygen, ideal_gas),
+    "math": (geometric_sum, log_integral, observed_white, chain_rule),
+    "physics": (buoyancy, ideal_gas, carnot, diffraction),
+    "informatics": (nested_loop, message_bytes, unsigned, recursive_calls, subnet),
+    "chemistry": (copper, chloride, oxygen, ideal_gas, molality),
 }
 
 
