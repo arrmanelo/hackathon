@@ -14,3 +14,5 @@ Codex implemented the v6 numerical error checks, recurring formulation index and
 Codex implemented and tested the v7 bilingual subject methods and compared their responses against v6.
 Codex implemented and tested the five v8 bilingual methods and compared CPU latency and answer content.
 For v9 Codex implemented the monomial integral and logarithmic inequality checks, refined combustion and implication feedback, and compared v8 and v9 on check.csv and the reserved split of train.csv.
+
+For v10 Codex added bilingual subject lessons and a conservative route for recurring task forms. The local stress test is external to the training code and image.

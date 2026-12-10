@@ -23,6 +23,11 @@ def catalog():
     return cards
 
 
+@lru_cache(maxsize=1)
+def diagnostic_checks():
+    return json.loads(Path(__file__).with_name("diagnostic_checks.json").read_text(encoding="utf8"))
+
+
 def lookup(row):
     words = features(row["task"])
     ranked = []
@@ -58,6 +63,10 @@ def answer(backend, row):
     cautious = "Шешіміңді осы әдіспен тексер." if kk else "Сверь своё решение с этим способом."
     if correct:
         cautious = "Жауабың дұрыс." if kk else "Ответ верный."
+    if known_form:
+        checks = diagnostic_checks().get(card["error_code"])
+        if checks and not correct and not leaks_answer(checks[kk], row["correct_answer"]):
+            return json.dumps(dict(diagnosis=checks[kk], hint_steps=hints, check_question=question), ensure_ascii=False)
     prompt = (f"{row['task']}\nОтвет ученика: {row['student_answer']}. Верный: {row['correct_answer']}.\n"
               f"Метод: {card['topic']}. Возможный диагноз: {diagnosis}")
     response = backend.requests.post(backend.url, timeout=30, json={

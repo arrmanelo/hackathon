@@ -195,6 +195,7 @@ class LlamaCppBackend:
         from app.worked_methods import worked_answer
         from app.science_methods import chemistry, informatics
         from app.math_methods import math_answer
+        from app.lesson import lesson
         worked = None
         if row["subject"] == "math":
             worked = math_answer(row)
@@ -204,6 +205,8 @@ class LlamaCppBackend:
             worked = informatics(row)
         if worked is None:
             worked = worked_answer(row)
+        if worked is None:
+            worked = lesson(row)
         if worked is not None:
             return json.dumps(worked, ensure_ascii=False)
         retrieved = retrieve_answer(self, row)
