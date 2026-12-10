@@ -36,11 +36,11 @@ def build():
         cells.append({"cell_type": "code", "metadata": {}, "execution_count": None,
                       "outputs": [], "source": source.splitlines(True)})
 
-    md("""# AI tutor v5 — Qwen3.5-0.8B LoRA
+    md("""# AI tutor v5.1 — Qwen3.5-0.8B LoRA
 Kaggle: **Internet ON, GPU T4 x2**. Only one GPU is used. Run All from top to bottom.
 The notebook contains the source and public training data; no private input dataset is needed.
 Organizer template commit: `2068425a582d42f4bec772ca55476cdec0331250`.
-One epoch, assistant-only LoRA r16, held-out validation from train.csv, GGUF Q8_0 converted to Q4_K_M.
+One epoch, assistant-only LoRA r16, held-out validation from train.csv, GGUF Q8_0 converted to Q4_0.
 This is an experimental training run, not an official quality or CPU-speed benchmark.
 """)
     code('''import os, sys, subprocess, pathlib, importlib.metadata
@@ -95,8 +95,8 @@ run(sys.executable, "-u", llama / "convert_hf_to_gguf.py", root / "artifacts/mer
 build = llama / "build-quant"
 run("cmake", "-S", llama, "-B", build, "-DGGML_CUDA=OFF", "-DLLAMA_BUILD_TOOLS=ON", "-DLLAMA_BUILD_TESTS=OFF")
 run("cmake", "--build", build, "--target", "llama-quantize", "-j2")
-run(build / "bin/llama-quantize", "--allow-requantize", root / "artifacts/model-q8.gguf",
-    "/kaggle/working/model.gguf", "Q4_K_M", "4")
+run(build / "bin/llama-quantize", "--allow-requantize", "--token-embedding-type", "q4_0", root / "artifacts/model-q8.gguf",
+    "/kaggle/working/model.gguf", "Q4_0", "2")
 ''')
     code('''import json
 model = pathlib.Path("/kaggle/working/model.gguf")
@@ -135,7 +135,7 @@ Save a public Kaggle version with its outputs for reproducibility.
                  "language_info": {"name": "python", "version": "3.11"}}, "nbformat": 4, "nbformat_minor": 4}
     text = json.dumps(notebook, ensure_ascii=False, indent=1)
     assert len(text.encode()) < 950_000, "Keep safely below Kaggle's source size limit"
-    path = ROOT / "kaggle/train_v5.ipynb"
+    path = ROOT / "kaggle/train_v5_1.ipynb"
     path.parent.mkdir(exist_ok=True)
     path.write_text(text, encoding="utf-8")
     print(path, len(text.encode()), "bytes; snapshot", len(data), "bytes")

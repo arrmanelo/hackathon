@@ -50,12 +50,19 @@ def answer(backend, row):
     cautious = "Шешіміңді осы әдіспен тексер." if kk else "Сверь своё решение с этим способом."
     if correct:
         cautious = "Жауабың дұрыс." if kk else "Ответ верный."
+    # Only use a preselected method when its features nearly reproduce the task.
+    words = features(row["task"])
+    signature = card["signature"]
+    confident = len(words & signature) / max(1, len(words | signature)) >= .82
+    instruction = ("Выбери обратную связь ученику. A: конкретный диагноз, B: осторожная проверка."
+                   if confident else
+                   "Оцени метод и диагноз. A: подходят оба. B: подходит только метод. C: метод не подходит.")
     prompt = (f"{row['task']}\nОтвет ученика: {row['student_answer']}. Верный: {row['correct_answer']}.\n"
               f"Метод: {card['topic']}. Возможный диагноз: {diagnosis}")
     response = backend.requests.post(backend.url, timeout=30, json={
-        "messages": [{"role":"system","content":"Оцени метод и диагноз. A: подходят оба. B: подходит только метод. C: метод не подходит."},
+        "messages": [{"role":"system","content":instruction},
                      {"role":"user","content":prompt}],
-        "response_format":{"type":"json_schema","json_schema":{"name":"route","schema":{"type":"string","enum":["A","B","C"]}}},
+        "response_format":{"type":"json_schema","json_schema":{"name":"route","schema":{"type":"string","enum":["A","B"] if confident else ["A","B","C"]}}},
         "max_tokens":8, "temperature":0, "chat_template_kwargs":{"enable_thinking":False}})
     response.raise_for_status()
     try:
