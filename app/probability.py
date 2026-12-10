@@ -1,7 +1,73 @@
 """Bilingual guides for distinguishing conditional probability experiments."""
 import re
+from fractions import Fraction
+from math import comb
 
 from app.worked_methods import make
+from app.verified_steps import explain, number
+
+
+def _binomial_trials(row, text):
+    if not re.search(r"независим|тәуелсіз", text) or re.search(r"не\s+независим|тәуелсіз\s+емес|при условии|белгілі", text):
+        return None
+    count = re.search(r"\b(\d{1,2})\s+(?:независим\w*\s+испытан|тәуелсіз\s+сынақ)", text)
+    hits = re.search(r"(?:ровно|дәл)\s+(\d{1,2})\s+(?:успех|раз|рет|сәтті)", text)
+    rates = re.findall(r"(?<![\w.,/])(\d{1,3}/\d{1,3}|0[.,]\d{1,4})(?![\w/])", text)
+    if not count or not hits or len(rates) != 1:
+        return None
+    n, k, p = int(count[1]), int(hits[1]), number(rates[0])
+    if p is None or not (0 < k < n and 0 < p < 1):
+        return None
+    one_order = p**k * (1-p)**(n-k)
+    total = comb(n, k) * one_order
+    precision = re.search(r"до тысячных|мыңдыққа дейін", text)
+    key, student = number(row["correct_answer"]), number(row["student_answer"])
+    tolerance = Fraction(1, 2000) if precision else 0
+    if key is None or abs(total-key) > tolerance:
+        return None
+    missed = student is not None and abs(student-one_order) <= tolerance
+    return make(row, (
+        "Твоё число совпадает с вероятностью одного порядка успехов. Успехи могут стоять и в других местах." if missed else
+        "Разбери отдельно вероятность одного порядка исходов и число таких порядков.",
+        "Для одного порядка перемножь вероятности всех испытаний: для каждого успеха бери p, для каждой неудачи — вероятность противоположного события.",
+        "Выбери места k успехов среди n испытаний. Умножь вероятность одного порядка на число таких сочетаний; округляй в конце.",
+        "Если переставить успех и неудачу, изменится ли вероятность этого порядка? Получится ли другой исход?"), (
+        "Сенің саның сәтті және сәтсіз нәтижелердің бір ғана ретпен келу ықтималдығына сәйкес. Сәтті нәтижелер басқа орындарда да кездеседі." if missed else
+        "Бір нақты реттің ықтималдығын және осындай реттердің санын бөлек тап.",
+        "Бір ретті таңда. Әр сәтті сынақ үшін p ықтималдығын, әр сәтсіз сынақ үшін оған қарама-қарсы оқиғаның ықтималдығын ал. Оларды көбейт.",
+        "n орыннан k сәтті сынақтың орнын таңда. Бір реттің ықтималдығын осындай таңдау санына көбейтіп, соңында дөңгелекте.",
+        "Бір сәтті және бір сәтсіз сынақтың орнын ауыстырсаң, реттің ықтималдығы өзгере ме? Бұл басқа рет пе?"))
+
+
+def _exactly_one(row, text):
+    if not re.search(r"ровно один|ровно одн[аоу]|дәл бір\b", text):
+        return None
+    if not re.search(r"независим|тәуелсіз", text) or re.search(r"не\s+независим|тәуелсіз\s+емес|при условии|известно|белгілі", text):
+        return None
+    group = re.search(r"\b(\d{1,2})\s+(?:датчик|сенсор|устройств|құрылғы)", text)
+    rates = re.findall(r"(?<![\w.,/])(\d{1,3}/\d{1,3}|0[.,]\d{1,4}|\d{1,2}\s*%)(?![\w/])", text)
+    if not group or len(rates) != 1 or not re.search(r"кажд|әрқайс|әрбір", text):
+        return None
+    token = rates[0].replace(" ", "").replace(",", ".")
+    try:
+        p = Fraction(token[:-1])/100 if token.endswith("%") else Fraction(token)
+    except ZeroDivisionError:
+        return None
+    n = int(group[1])
+    if n < 2 or not 0 < p < 1:
+        return None
+    single = p * (1-p)**(n-1)
+    return explain(row, n * single, single, (
+        "Различи события «сработал выбранный датчик» и «сработал любой один датчик».",
+        "Твоя вероятность совпала со случаем, когда сработал один заранее выбранный датчик. Сработать мог любой.",
+        "Выбери один датчик. Умножь вероятность его срабатывания на вероятности того, что каждый из остальных промолчит: события независимы.",
+        "Повтори рассуждение для каждого выбора. Эти случаи несовместимы и равновероятны, поэтому сложи их вероятности.",
+        "Могут ли два разных выбора оказаться верными одновременно, если сработал ровно один датчик?"), (
+        "Алдын ала таңдалған датчиктің іске қосылуы мен кез келген жалғыз датчиктің іске қосылуын ажырат.",
+        "Сенің жауабың бір нақты датчик қана іске қосылатын жағдайға сәйкес. Жалғыз іске қосылған датчик кез келгені болуы мүмкін.",
+        "Бір датчикті таңда. Оның іске қосылу ықтималдығын қалған датчиктердің әрқайсысының іске қосылмау ықтималдығына көбейт. Олар тәуелсіз.",
+        "Әр датчик үшін осындай бір жағдай бар. Бұл жағдайлар қатар орындалмайды, ықтималдықтары бірдей. Оларды қос.",
+        "Дәл бір датчик іске қосылса, екі түрлі датчик бір мезгілде сол жалғыз датчик бола ала ма?"))
 
 
 def answer(row):
@@ -10,6 +76,9 @@ def answer(row):
     text = row["task"].casefold()
     if not re.search(r"вероятно|ықтимал", text):
         return None
+    exact = _exactly_one(row, text) or _binomial_trials(row, text)
+    if exact is not None:
+        return exact
     if re.search(r"ведущ|жүргізуші", text) and re.search(r"двер|есік", text) and re.search(r"откр|аш", text):
         return make(row, (
             "Проверь, одинаково ли вероятен наблюдаемый выбор ведущего при разных положениях приза.",

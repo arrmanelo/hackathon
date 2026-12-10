@@ -163,13 +163,19 @@ def _paths(row,text):
         return None
     if not re.search(r"длин|расстоян|ұзындық|ұзынды",text) or re.search(r"количеств.{0,18}пут|жолдар сан|отрицательн|теріс салмақ",text):
         return None
-    edges=re.findall(r"\b([a-zа-я])\s*([-–—→])\s*([a-zа-я])\s*:\s*(-?\d+(?:[.,]\d+)?)",text)
+    edge_pattern = (r"\b([a-zа-я])\s*(->|[-–—→])\s*([a-zа-я])\s*"
+                    r"(?::\s*(-?\d+(?:[.,]\d+)?)|\(\s*(-?\d+(?:[.,]\d+)?)\s*\))")
+    edges = [(u, link, v, plain or enclosed)
+             for u, link, v, plain, enclosed in re.findall(edge_pattern, text)]
     if not edges or len(edges)>128 or any(w.startswith("-") for _,_,_,w in edges):
         return None
     ends=re.search(r"\b([a-zа-я]) төбесінен ([a-zа-я]) төбесіне",text) or re.search(r"\b(?:из|от)\s+(?:вершины\s+)?([a-zа-я])\s+(?:до|в)\s+(?:вершины\s+)?([a-zа-я])\b",text)
+    if ends is None:
+        ends = (re.search(r"пути\s+([a-zа-я])\s*(?:→|->)\s*([a-zа-я])\b", text)
+                or re.search(r"\b([a-zа-я])-(?:тен|тан|ден|дан|нан|нен)\s+([a-zа-я])-(?:ға|ге|қа|ке)\s+дейін", text))
     undirected=bool(re.search(r"неориентирован|бағдарланбаған|бағытталмаған",text))
     longer_route = False
-    if ends and (undirected or all(link=="→" for _,link,_,_ in edges)):
+    if ends and (undirected or all(link in ("→", "->") for _,link,_,_ in edges)):
         graph={}
         for node,_,other,w in edges:
             weight=Fraction(w.replace(",","."))
@@ -327,12 +333,36 @@ def _queue(row,text):
         "Соңғы енгізуден кейін жаңа элемент бос ұяшыққа жазыла ма, әлде алдыңғы ұяшыққа қайта жазыла ма?"))
 
 
+def _hamming(row, text):
+    if not re.search(r"х[эе]мминг", text) or not re.search(r"расстоян|қашықты", text):
+        return None
+    words = re.findall(r"(?<![\w])([01]{2,128})(?![\w])", text)
+    if len(words) != 2 or len(words[0]) != len(words[1]):
+        return None
+    a, b = words
+    different = sum(x != y for x, y in zip(a, b))
+    if not is_same_answer(str(different), row["correct_answer"]):
+        return None
+    xor_as_integer = is_same_answer(str(int(a, 2) ^ int(b, 2)), row["student_answer"])
+    return make(row, (
+        "Твоё число совпало со значением XOR как целого числа. Для расстояния посчитай отмеченные позиции." if xor_as_integer else
+        "Проверь, считаешь ли ты позиции, в которых символы различаются.",
+        "Запиши слова друг под другом, сохранив ведущие нули. Сравнивай только биты в одном столбце.",
+        "Отметь каждое несовпадение и сосчитай отметки. Вес разряда на этот счёт не влияет.",
+        "Если поменять местами два столбца сразу в обеих строках, изменится ли расстояние?"), (
+        "Сенің саның XOR нәтижесін бүтін сан ретінде оқығанда шығады. Қашықтықты табу үшін белгіленген орындарды сана." if xor_as_integer else
+        "Екі сөздің биттері қай орындарда әртүрлі екенін тексер.",
+        "Сөздерді бірінің астына бірін жаз. Басындағы нөлдерді сақтап, бір бағандағы биттерді салыстыр.",
+        "Биттері әртүрлі бағандарды белгіле де, белгілерді сана. Мұнда разрядтың салмағы есепке алынбайды.",
+        "Екі жолда да бірдей екі бағанның орнын ауыстырсаң, қашықтық өзгере ме?"))
+
+
 def answer(row):
     text=row["task"].casefold().replace("−","-")
     if row["subject"]=="math":
         methods=(_complex,_codes,_rectangle,_distance,_draws,_choices)
     elif row["subject"]=="informatics":
-        methods=(_paths,_lower_bound,_pairs,_cache,_hash,_queue)
+        methods=(_paths,_hamming,_lower_bound,_pairs,_cache,_hash,_queue)
     else:
         return None
     for method in methods:
