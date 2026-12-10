@@ -16,7 +16,7 @@ def task_group(row):
     return hashlib.sha256((row["subject"] + "\n" + text).encode()).hexdigest()
 
 
-def prepare():
+def prepare(paired=False):
     source = ROOT / "data/train.csv"
     with source.open(encoding="utf-8-sig") as stream:
         rows = list(csv.DictReader(stream))
@@ -33,6 +33,10 @@ def prepare():
         splits[split].append({"id": row["id"], "group": group,
                               "messages": build_messages(row, []) + [
                                   {"role": "assistant", "content": target}]})
+    if paired:
+        from training.paired_steps import records
+        extra = list(records())
+        splits["train"].extend(extra)
     assert not ({r["group"] for r in splits["train"]} &
                 {r["group"] for r in splits["validation"]})
     assert all(splits.values())
@@ -43,9 +47,14 @@ def prepare():
                 "excluded": EXCLUDED, "counts": {k: len(v) for k, v in splits.items()},
                 "split": "SHA256(subject + normalized task) modulo 10; bucket 0 is validation",
                 "official_check_used_for_training": False}
+    if paired:
+        manifest["synthetic_training_rows"] = len(extra)
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(json.dumps(manifest, indent=2))
 
 
 if __name__ == "__main__":
-    prepare()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--paired", action="store_true")
+    prepare(parser.parse_args().paired)

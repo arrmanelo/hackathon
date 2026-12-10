@@ -9,10 +9,15 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def build():
+def build(paired=False):
+    version = "v18" if paired else "v14"
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        for path in sorted(ROOT.rglob("*")):
+        training_files = ["app/__init__.py", "app/tutor.py", "app/leak.py", "prompts/system.txt",
+                          "data/train.csv", "training/prepare_data.py", "training/train_lora.py",
+                          "training/merge.py", "training/paired_steps.py"]
+        paths = (ROOT / name for name in training_files) if paired else ROOT.rglob("*")
+        for path in sorted(paths):
             rel = path.relative_to(ROOT)
             if rel.parts[0] in {"docs", ".github", "base", "diagnostics", "BENCH_REPORT.md"}:
                 continue
@@ -36,13 +41,15 @@ def build():
         cells.append({"cell_type": "code", "metadata": {}, "execution_count": None,
                       "outputs": [], "source": source.splitlines(True)})
 
-    md("""# AI tutor v14 — Qwen3.5-0.8B LoRA
+    md(f"""# AI tutor {version} — Qwen3.5-0.8B LoRA
 Kaggle: **Internet ON, GPU T4 x2**. Only one GPU is used. Run All from top to bottom.
 The notebook contains the source and public training data; no private input dataset is needed.
 Organizer template commit: `2068425a582d42f4bec772ca55476cdec0331250`.
 One epoch, assistant-only LoRA r16, held-out validation from train.csv, GGUF Q8_0 converted to Q4_K_M.
 This is an experimental training run, not an official quality or CPU-speed benchmark.
 """)
+    if paired:
+        md("The training partition includes 192 computed bilingual examples. Each pair uses the same problem with either an intermediate value or the final value as the student answer. Validation uses the original held-out rows.")
     code('''import os, sys, subprocess, pathlib, importlib.metadata
 os.environ["CUDA_VISIBLE_DEVICES"] = "0"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
@@ -76,7 +83,7 @@ run(PY, "-c", "import torch; from transformers import Trainer, Qwen3_5ForCausalL
 PAYLOAD = "''' + encoded + '''"
 raw = base64.b64decode(PAYLOAD)
 assert hashlib.sha256(raw).hexdigest() == "''' + sha + '''"
-root = pathlib.Path("/kaggle/working/ai-tutor-v14")
+root = pathlib.Path("/kaggle/working/ai-tutor-''' + version + '''")
 root.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(io.BytesIO(raw)) as archive:
     for name in archive.namelist():
@@ -84,7 +91,7 @@ with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         assert target.is_relative_to(root.resolve()), "Unsafe archive path"
     archive.extractall(root)
 (root / "models").mkdir(exist_ok=True)
-run(sys.executable, "-m", "training.prepare_data", cwd=root)
+run(sys.executable, "-m", "training.prepare_data", ''' + ('"--paired", ' if paired else '') + '''cwd=root)
 with (root / "environment.txt").open("w") as out:
     subprocess.run([PY, "-m", "pip", "freeze"], stdout=out, check=True)
 print("DATA READY. Next cell: Train.", flush=True)
@@ -145,11 +152,14 @@ Save a public Kaggle version with its outputs for reproducibility.
                  "language_info": {"name": "python", "version": "3.11"}}, "nbformat": 4, "nbformat_minor": 4}
     text = json.dumps(notebook, ensure_ascii=False, indent=1)
     assert len(text.encode()) < 950_000, "Keep safely below Kaggle's source size limit"
-    path = ROOT / "kaggle/train_v14.ipynb"
+    path = ROOT / f"kaggle/train_{version}.ipynb"
     path.parent.mkdir(exist_ok=True)
     path.write_text(text, encoding="utf-8")
     print(path, len(text.encode()), "bytes; snapshot", len(data), "bytes")
 
 
 if __name__ == "__main__":
-    build()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--paired", action="store_true")
+    build(parser.parse_args().paired)
