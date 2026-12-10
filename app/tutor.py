@@ -248,9 +248,10 @@ class LlamaCppBackend:
         from app.row_storage import answer as row_storage
         from app.counting_motion import answer as counting_motion
         from app.topic_steps import answer as topic_steps
+        from app.verified_steps import answer as verified_steps
         started = time.monotonic()
         diagnose = science_diagnosis if row["subject"] in ("physics", "chemistry") else discrete_diagnosis
-        assessed = topic_steps(row) or mixtures_echo(row) or row_storage(row) or counting_motion(row) or diagnose(row)
+        assessed = verified_steps(row) or topic_steps(row) or mixtures_echo(row) or row_storage(row) or counting_motion(row) or diagnose(row)
         if assessed is not None:
             return json.dumps(assessed, ensure_ascii=False)
         if row["subject"] in ("math", "physics"):
@@ -279,6 +280,10 @@ class LlamaCppBackend:
             worked = lesson(row)
         if worked is not None:
             return json.dumps(worked, ensure_ascii=False)
+        from app.unit_relations import answer as unit_relation
+        checked = unit_relation(row)
+        if checked:
+            return json.dumps(checked, ensure_ascii=False)
         retrieved = retrieve_answer(self, row)
         if retrieved is not None:
             return retrieved

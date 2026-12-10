@@ -1,0 +1,21 @@
+{
+  "reserve16": {
+    "R1":["fail","full"], "R2":["fail","full"], "R3":["fail","full"], "R4":["fail","full"]
+  },
+  "probes17": {
+    "A1":["fail","full"], "A2":["fail","full"], "A3":["fail","full"], "A4":["fail","full"],
+    "A5":["fail","fail"], "A6":["fail","fail"], "A7":["fail","fail"], "A8":["full","full"]
+  },
+  "holdout17": {
+    "H1":["fail","full"], "H2":["fail","full"], "H3":["fail","fail"],
+    "H4":["fail","fail"], "H5":["fail","full"], "H6":["fail","fail"]
+  },
+  "final17": {
+    "F1":["partial","full"], "F2":["fail","full"], "F3":["partial","full"],
+    "F4":["fail","fail"], "F5":["fail","fail"], "F6":["fail","fail"]
+  },
+  "units17": {
+    "D1":["partial","full"], "D2":["fail","full"], "D3":["fail","full"],
+    "D4":["fail","full"], "D5":["fail","fail"], "D6":["fail","fail"]
+  }
+}
