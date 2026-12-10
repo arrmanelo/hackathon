@@ -188,8 +188,14 @@ class LlamaCppBackend:
         self.max_tokens = int(os.getenv("MAX_NEW_TOKENS", "256"))
 
     def generate(self, row: dict, fewshot: list[dict]) -> str:
+        messages = build_messages(row, fewshot)
+        if os.getenv("METHOD_HINT") == "1":
+            from app.guidance import method_hint
+            hint = method_hint(row)
+            if hint:
+                messages[-1]["content"] += "\n" + ("Әдіс: " if row["language"] == "kk" else "Метод: ") + hint
         resp = self.requests.post(self.url, timeout=60, json={
-            "messages": build_messages(row, fewshot),
+            "messages": messages,
             "temperature": 0, "max_tokens": self.max_tokens,
             # Qwen3.5 по умолчанию «думает» перед ответом; репетитору это не нужно
             "chat_template_kwargs": {"enable_thinking": False},
