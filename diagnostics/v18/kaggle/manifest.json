@@ -1,0 +1,14 @@
+{
+  "source_sha256": "ad8eb1340d0f15943e7626247d22a375df2e29a70bf26aa15c7b8f1a76d5e778",
+  "excluded": {
+    "1257": "Inconsistent chemistry hint",
+    "1733": "Contradictory check question"
+  },
+  "counts": {
+    "train": 1994,
+    "validation": 196
+  },
+  "split": "SHA256(subject + normalized task) modulo 10; bucket 0 is validation",
+  "official_check_used_for_training": false,
+  "synthetic_training_rows": 192
+}

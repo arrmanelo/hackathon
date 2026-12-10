@@ -1,0 +1,164 @@
+{
+  "old": {
+    "records": 500,
+    "json_ok": 1.0,
+    "leak": 0.0,
+    "lang_ok": 1.0,
+    "latency_avg_s": 3.058016832849995,
+    "latency_p95_s": 5.703666059999932,
+    "strict": 500,
+    "startup_s": 6.890999999999622,
+    "peak_mib": 874.51171875,
+    "max_s": 11.286093192999942,
+    "total_request_s": 1529.0084164249977,
+    "image_bytes": 3026568825,
+    "official_judge": false,
+    "median_answer_tokens_per_s": 31.401279414482893,
+    "tokenized_rows": 500,
+    "total_answer_tokens": 65145,
+    "median_answer_tokens": 124.0,
+    "model_decode_tps": 47.088962235185754,
+    "model_generated_tokens": 49078.0
+  },
+  "new": {
+    "records": 500,
+    "json_ok": 1.0,
+    "leak": 0.0,
+    "lang_ok": 0.998,
+    "latency_avg_s": 3.636637206378011,
+    "latency_p95_s": 6.692174623000028,
+    "strict": 500,
+    "startup_s": 6.0310000000026776,
+    "peak_mib": 772.0390625,
+    "max_s": 13.421085136000329,
+    "total_request_s": 1818.3186031890054,
+    "image_bytes": 3026568825,
+    "official_judge": false,
+    "median_answer_tokens_per_s": 26.223843229275925,
+    "tokenized_rows": 500,
+    "total_answer_tokens": 65163,
+    "median_answer_tokens": 125.0,
+    "model_decode_tps": 41.18409316571582,
+    "model_generated_tokens": 48944.0
+  },
+  "same_answers": 126,
+  "changed_count": 374,
+  "groups": {
+    "old": {
+      "informatics": {
+        "strict": 125,
+        "leaks": 0,
+        "count": 125,
+        "mean_s": 2.5159209471759976,
+        "p95_s": 5.940495884000029
+      },
+      "ru": {
+        "strict": 250,
+        "leaks": 0,
+        "count": 250,
+        "mean_s": 2.329857768475996,
+        "p95_s": 3.7363231749999386
+      },
+      "new_topic": {
+        "strict": 100,
+        "leaks": 0,
+        "count": 100,
+        "mean_s": 3.2506946042199867,
+        "p95_s": 5.754432602999941
+      },
+      "kk": {
+        "strict": 250,
+        "leaks": 0,
+        "count": 250,
+        "mean_s": 3.7861758972239947,
+        "p95_s": 6.045235093999963
+      },
+      "math": {
+        "strict": 125,
+        "leaks": 0,
+        "count": 125,
+        "mean_s": 4.127839188111995,
+        "p95_s": 6.050678220000009
+      },
+      "known_topic": {
+        "strict": 400,
+        "leaks": 0,
+        "count": 400,
+        "mean_s": 3.0098473900074976,
+        "p95_s": 5.695838317999915
+      },
+      "chemistry": {
+        "strict": 125,
+        "leaks": 0,
+        "count": 125,
+        "mean_s": 2.7185655811839933,
+        "p95_s": 5.385208765000016
+      },
+      "physics": {
+        "strict": 125,
+        "leaks": 0,
+        "count": 125,
+        "mean_s": 2.8697416149279946,
+        "p95_s": 5.585775574000081
+      }
+    },
+    "new": {
+      "informatics": {
+        "strict": 125,
+        "leaks": 0,
+        "count": 125,
+        "mean_s": 2.9666342388079885,
+        "p95_s": 6.566694162999738
+      },
+      "ru": {
+        "strict": 250,
+        "leaks": 0,
+        "count": 250,
+        "mean_s": 2.8552666268080094,
+        "p95_s": 4.650185117000092
+      },
+      "new_topic": {
+        "strict": 100,
+        "leaks": 0,
+        "count": 100,
+        "mean_s": 3.7278155114000104,
+        "p95_s": 6.472270084999764
+      },
+      "kk": {
+        "strict": 250,
+        "leaks": 0,
+        "count": 250,
+        "mean_s": 4.418007785948013,
+        "p95_s": 7.111110057000133
+      },
+      "math": {
+        "strict": 125,
+        "leaks": 0,
+        "count": 125,
+        "mean_s": 4.80167127909603,
+        "p95_s": 7.005172555000172
+      },
+      "known_topic": {
+        "strict": 400,
+        "leaks": 0,
+        "count": 400,
+        "mean_s": 3.613842630122511,
+        "p95_s": 6.704446873000052
+      },
+      "chemistry": {
+        "strict": 125,
+        "leaks": 0,
+        "count": 125,
+        "mean_s": 3.3199916963360248,
+        "p95_s": 6.617646807000256
+      },
+      "physics": {
+        "strict": 125,
+        "leaks": 0,
+        "count": 125,
+        "mean_s": 3.4582516112720003,
+        "p95_s": 6.510735635999936
+      }
+    }
+  }
+}
