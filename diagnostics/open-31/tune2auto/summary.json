@@ -1,0 +1,20 @@
+{
+  "records": 100,
+  "json_ok": 1.0,
+  "leak": 0.0,
+  "lang_ok": 1.0,
+  "latency_avg_s": 0.2965992658999994,
+  "latency_p95_s": 1.6246741740000061,
+  "strict": 100,
+  "startup_s": 3.9689999999991414,
+  "peak_mib": 258.015625,
+  "max_s": 4.662172712999961,
+  "total_request_s": 29.65992658999994,
+  "image_bytes": 3025290032,
+  "official_judge": false,
+  "median_answer_tokens_per_s": 31308.690488813103,
+  "tokenized_rows": 100,
+  "total_answer_tokens": 11770,
+  "median_answer_tokens": 110.5,
+  "probe_decode_tps": 34.24917775216225
+}

@@ -119,6 +119,45 @@ def remove_leaks(ans: TutorAnswer, row: dict) -> TutorAnswer:
     return TutorAnswer(diagnosis, hints, check)
 
 
+_SELF_CHECK = {
+    "math": (
+        ("Проверь на простом допустимом примере, выполняется ли твой первый переход.",
+         "Как проверить полученное выражение по исходному условию?"),
+        ("Қарапайым мысал таңдап, алғашқы қадамыңның шартқа сай екенін тексер.",
+         "Алынған өрнекті бастапқы шарт арқылы қалай тексересің?")),
+    "physics": (
+        ("Сверь единицы измерения и направление величин с условием.",
+         "Какую величину из условия можно восстановить обратным расчётом?"),
+        ("Өлшем бірліктері мен шамалардың бағыттарын шартпен салыстыр.",
+         "Кері есептеу арқылы шарттағы қай шаманы табуға болады?")),
+    "chemistry": (
+        ("Подпиши, к какому веществу относится каждая величина и в каких единицах она дана.",
+         "Как из результата восстановить исходное количество вещества?"),
+        ("Әр шаманың қай затқа қатысты екенін және өлшем бірлігін жаз.",
+         "Нәтижеден бастапқы заттың мөлшерін қалай тексеруге болады?")),
+    "informatics": (
+        ("Возьми маленький пример. Запиши состояние до и после каждого действия и сверь с условием.",
+         "На каком шаге ручная проверка впервые расходится с твоим результатом?"),
+        ("Шағын мысал ал. Әр әрекетке дейінгі және кейінгі күйді жазып, шартпен салыстыр.",
+         "Қолмен тексергенде нәтижеңмен алғашқы айырмашылық қай қадамда байқалады?")),
+}
+
+
+def complete_filtered_answer(ans, row):
+    """Keep surviving explanations and restore an independent, leak-checked self-check."""
+    if ans.diagnosis and len(ans.hint_steps) >= 2 and ans.check_question:
+        return ans
+    checks = _SELF_CHECK.get(row["subject"])
+    if not checks:
+        return ans
+    hint, question = checks[row["language"] == "kk"]
+    if len(ans.hint_steps) == 1 and hint not in ans.hint_steps and not leaks_answer(hint, row["correct_answer"]):
+        ans.hint_steps.append(hint)
+    if not ans.check_question and not leaks_answer(question, row["correct_answer"]):
+        ans.check_question = question
+    return ans
+
+
 # ---------------------------------------------------------------- бэкенды
 
 class RuleBackend:
@@ -196,6 +235,9 @@ class LlamaCppBackend:
         from app.science_methods import chemistry, informatics
         from app.math_methods import math_answer
         from app.lesson import lesson
+        from app.probability import answer as probability_answer
+        from app.mathphysics12 import answer as quantitative_answer
+        from app.cheminfo12 import answer as science_answer
         worked = None
         if row["subject"] == "math":
             worked = math_answer(row)
@@ -205,6 +247,11 @@ class LlamaCppBackend:
             worked = informatics(row)
         if worked is None:
             worked = worked_answer(row)
+        if worked is None:
+            worked = probability_answer(row)
+        if worked is None:
+            worked = (quantitative_answer(row) if row["subject"] in ("physics", "math")
+                      else science_answer(row))
         if worked is None:
             worked = lesson(row)
         if worked is not None:
@@ -249,8 +296,16 @@ class LlamaCppBackend:
         grounded = grounded_answer(row)
         if grounded:
             return json.dumps(grounded, ensure_ascii=False)
-        messages[0]["content"] += (" Два коротких шага: выбери закон, затем покажи, как его применить. "
-                                  "Если ответ верен, подтверди и объясни. Пиши кратко.")
+        correct = is_same_answer(row["student_answer"], row["correct_answer"])
+        if row["language"] == "kk":
+            status = ("Оқушы дұрыс жауап берді. Оны растап, әдістің неліктен дұрыс екенін түсіндір."
+                      if correct else "Оқушының жауабы қате. Оның жазбаған есептеу қадамдарын ойдан шығарма.")
+            instruction = "Нақты ережені ата, оны есептегі шамаларға қолдануды көрсет. Соңында осы әдісті тексеретін сұрақ қой."
+        else:
+            status = ("Ученик ответил верно. Подтверди это и объясни, почему метод работает."
+                      if correct else "Ученик ответил неверно. Не приписывай ему действий, которых он не описал.")
+            instruction = "Назови применимое правило, покажи, как использовать его с данными задачи, и задай вопрос для проверки этого шага."
+        messages[-1]["content"] += "\n" + status + " " + instruction
         if os.getenv("METHOD_HINT") == "1":
             from app.guidance import method_hint
             hint = method_hint(row)
@@ -294,5 +349,5 @@ class Tutor:
         raw = self.backend.generate(row, self.fewshot)
         parsed = parse_answer(raw)
         if parsed is not None:
-            parsed = remove_leaks(parsed, row)
+            parsed = complete_filtered_answer(remove_leaks(parsed, row), row)
         return parsed, raw

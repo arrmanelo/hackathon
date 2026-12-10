@@ -16,3 +16,5 @@ Codex implemented and tested the five v8 bilingual methods and compared CPU late
 For v9 Codex implemented the monomial integral and logarithmic inequality checks, refined combustion and implication feedback, and compared v8 and v9 on check.csv and the reserved split of train.csv.
 
 For v10 Codex added bilingual subject lessons and a conservative route for recurring task forms. The local stress test is external to the training code and image.
+
+For v11 and v12 Codex extended and tested bilingual curriculum methods. Previously observed stress-test topics informed these changes. The stress test and quality reviews are stored separately. v12 also verifies CPU execution without weight repacking.
