@@ -14,6 +14,13 @@ def invariant(rows, key):
     return values.pop() if len(rows) >= 3 and len(values) == 1 else ""
 
 
+def common_hints(rows):
+    if len(rows) < 3:
+        return []
+    sequences = [json.loads(reference_json(r))["hint_steps"] for r in rows]
+    return [s for s in sequences[0] if all(s in other for other in sequences)]
+
+
 def build(source, destination):
     groups = collections.defaultdict(list)
     with source.open(encoding="utf-8-sig") as f:
@@ -26,10 +33,16 @@ def build(source, destination):
         signature = sorted(w for w,n in counts.items() if n >= len(rows)*.65)
         wrong = [r for r in rows if r["is_correct"]=="false"]
         right = [r for r in rows if r["is_correct"]=="true"]
-        sequences = [json.loads(reference_json(r))["hint_steps"] for r in wrong]
-        hints = [s for s in sequences[0] if all(s in h for h in sequences)] if len(sequences)>=3 else []
+        hints = common_hints(wrong)
+        # A recurring formulation is evidence for the method across distinct problems.
+        forms = collections.defaultdict(set)
+        for row in rows:
+            forms[tuple(sorted(features(row["task"])))].add(task_group(row))
+        forms = [list(form) for form, groups_seen in sorted(forms.items()) if len(groups_seen) >= 3]
         question = invariant(wrong,"ref_check") or invariant(right,"ref_check")
-        cards.append(dict(topic=topic,language=language,subject=subject,signature=signature,
+        cards.append(dict(topic=topic,language=language,subject=subject,signature=signature, forms=forms,
+                          right_hints=common_hints(right),right_question=invariant(right,"ref_check"),
+                          error_code=invariant(wrong,"error_type"),
                           hints=hints,question=question,right=invariant(right,"ref_diagnosis"),
                           wrong=invariant(wrong,"ref_diagnosis")))
     destination.write_text(json.dumps(cards,ensure_ascii=False,indent=1),encoding="utf8")

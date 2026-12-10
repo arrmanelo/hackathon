@@ -228,6 +228,10 @@ class LlamaCppBackend:
                 diagnosis, check = picked, method[2]
             return json.dumps(TutorAnswer(diagnosis, list(method[:2]), check).to_dict(), ensure_ascii=False)
         messages = build_messages(row, fewshot)
+        from app.principles import grounded_answer
+        grounded = grounded_answer(row)
+        if grounded:
+            return json.dumps(grounded, ensure_ascii=False)
         messages[0]["content"] += (" Два коротких шага: выбери закон, затем покажи, как его применить. "
                                   "Если ответ верен, подтверди и объясни. Пиши кратко.")
         if os.getenv("METHOD_HINT") == "1":

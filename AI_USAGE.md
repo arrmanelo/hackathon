@@ -10,3 +10,4 @@ The v4 service uses the previously trained Q4_K_M model. See README.md for the
 scope and limitations of local evaluation.
 
 Codex also implemented the v5 experimental method retrieval, validation and CPU benchmark. The index uses recurring instructional text from the public training split.
+Codex implemented the v6 numerical error checks, recurring formulation index and bilingual textbook principles, and evaluated the candidate locally.

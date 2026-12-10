@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.leak import is_same_answer, leaks_answer
+from app.error_rules import predict
 
 
 def features(text):
@@ -18,6 +19,7 @@ def catalog():
     cards = json.loads(Path(__file__).with_name("method-index.json").read_text(encoding="utf8"))
     for c in cards:
         c["signature"] = set(c["signature"])
+        c["forms"] = [set(form) for form in c["forms"]]
     return cards
 
 
@@ -28,7 +30,7 @@ def lookup(row):
         if (card["subject"], card["language"]) != (row["subject"], row["language"]):
             continue
         sig = card["signature"]
-        score = len(words & sig) / max(len(words | sig), 1)
+        score = max(len(words & form) / max(len(words | form), 1) for form in (sig, *card["forms"]))
         ranked.append((score, card))
     ranked.sort(key=lambda item: item[0], reverse=True)
     if not ranked or ranked[0][0] < .62 or (len(ranked)>1 and ranked[0][0]-ranked[1][0] < .15):
@@ -42,10 +44,16 @@ def answer(backend, row):
         return None
     correct = is_same_answer(row["student_answer"], row["correct_answer"])
     diagnosis = card["right"] if correct else card["wrong"]
-    if not diagnosis or len(card["hints"]) < 2 or not card["question"]:
+    hints = card["right_hints"] if correct and len(card["right_hints"]) >= 2 else card["hints"]
+    question = (card["right_question"] if correct else "") or card["question"]
+    if not diagnosis or len(hints) < 2 or not question:
         return None
-    if any(leaks_answer(line, row["correct_answer"], "") for line in [diagnosis, *card["hints"], card["question"]]):
+    if any(leaks_answer(line, row["correct_answer"], "") for line in [diagnosis, *hints, question]):
         return None
+    code = predict(row) if not correct else None
+    known_form = features(row["task"]) in card["forms"]
+    if (correct and known_form) or (code and code == card["error_code"]):
+        return json.dumps(dict(diagnosis=diagnosis, hint_steps=hints, check_question=question), ensure_ascii=False)
     kk = row["language"] == "kk"
     cautious = "Шешіміңді осы әдіспен тексер." if kk else "Сверь своё решение с этим способом."
     if correct:
@@ -65,4 +73,4 @@ def answer(backend, row):
     if choice not in ("A","B"):
         return None
     return json.dumps(dict(diagnosis=diagnosis if choice=="A" else cautious,
-                           hint_steps=card["hints"], check_question=card["question"]),ensure_ascii=False)
+                           hint_steps=hints, check_question=question),ensure_ascii=False)
