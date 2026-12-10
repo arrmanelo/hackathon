@@ -103,10 +103,12 @@ def parse_answer(raw: str) -> TutorAnswer | None:
     hints = data.get("hint_steps", [])
     if isinstance(hints, str):
         hints = [hints]
+    question = data.get("check_question", "")
     if not isinstance(data.get("diagnosis"), str) or not isinstance(hints, list):
         return None
-    return TutorAnswer(data["diagnosis"].strip(), [str(h).strip() for h in hints if str(h).strip()],
-                       str(data.get("check_question", "")).strip())
+    if not isinstance(question, str) or not all(isinstance(h, str) for h in hints):
+        return None
+    return TutorAnswer(data["diagnosis"].strip(), [h.strip() for h in hints if h.strip()], question.strip())
 
 
 def remove_leaks(ans: TutorAnswer, row: dict) -> TutorAnswer:
@@ -366,21 +368,28 @@ class LlamaCppBackend:
         resp.raise_for_status()
         choice = resp.json()["choices"][0]
         raw = choice["message"]["content"]
-        parsed = parse_answer(raw)
-        if parsed and parsed.diagnosis and len(parsed.hint_steps) >= 2 and parsed.check_question:
+        def usable(text):
+            parsed = parse_answer(text)
+            if parsed is None:
+                return False
+            safe = complete_filtered_answer(remove_leaks(parsed, row), row)
+            return bool(safe.diagnosis and 2 <= len(safe.hint_steps) <= 4 and safe.check_question)
+
+        if usable(raw):
             return raw
         remaining = 26 - (time.monotonic() - started)
         if remaining < 6:
             return raw
-        messages[-1]["content"] += (" Әр өрісті бір қысқа сөйлеммен аяқта." if row["language"] == "kk"
-                                    else " Заполни каждое поле одним коротким законченным предложением.")
+        messages[-1]["content"] += (" Әр өріске қысқа сөйлем жаз. Дайын жауапты атамай, әдісті түсіндір." if row["language"] == "kk"
+                                    else " Заполни каждое поле коротким предложением. Объясни способ без готового ответа.")
         request["max_tokens"] = self.max_tokens + 96
         try:
             retry = self.requests.post(self.url, timeout=remaining, json=request)
             retry.raise_for_status()
         except self.requests.RequestException:
             return raw
-        return retry.json()["choices"][0]["message"]["content"]
+        revised = retry.json()["choices"][0]["message"]["content"]
+        return revised if usable(revised) or parse_answer(raw) is None else raw
 
 
 BACKENDS = {"rule": RuleBackend, "hf": HFBackend, "llamacpp": LlamaCppBackend}

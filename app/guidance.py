@@ -15,7 +15,7 @@ def words(text):
 
 @lru_cache(maxsize=1)
 def index():
-    groups = defaultdict(list)
+    groups = defaultdict(dict)
     hints = defaultdict(Counter)
     with (Path(__file__).resolve().parents[1] / "data/train.csv").open(encoding="utf-8-sig") as stream:
         for r in csv.DictReader(stream):
@@ -23,10 +23,12 @@ def index():
             group = hashlib.sha256((r["subject"]+"\n"+" ".join(r["task"].casefold().split())).encode()).hexdigest()
             if int(group[:8],16) % 10 == 0 or r["id"] in {"1257","1733"}:
                 continue
-            groups[key].append((words(r["task"]),r["topic"]))
+            # The search uses the maximum similarity per topic. Repeated forms
+            # contribute once there, while every row still votes for its hint.
+            groups[key][words(r["task"]), r["topic"]] = None
             hint = re.split(r"\s+\|\s+",r["ref_hints"])[0].strip()
             hints[key,r["topic"],r["is_correct"]][hint] += 1
-    return groups,hints
+    return {key: tuple(forms) for key, forms in groups.items()}, hints
 
 
 def method_hint(row):
