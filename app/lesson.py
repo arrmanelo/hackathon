@@ -19,6 +19,10 @@ def lessons():
 def lesson(row):
     matched = [entry for cues, entry in lessons().get(row["subject"], [])
                if all(cue.search(row["task"]) for cue in cues)]
+    if len(matched) > 1:
+        # Prefer a conditional-probability lesson that also identifies the experiment.
+        if all(e["subject"] == "math" and any("ықтимал" in p for p in e["cues"]) for e in matched):
+            matched = [e for e in matched if len(e["cues"]) > 2]
     if len(matched) != 1:
         return None
     diagnosis, first, second, check = matched[0][row["language"]]
