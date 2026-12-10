@@ -1,14 +1,14 @@
 {
-  "v5-bind": {
-    "diagnosis": 51,
-    "hint_steps": 28,
-    "check_question": 43,
-    "all_fields": 25
-  },
   "quality-v6": {
     "diagnosis": 66,
     "hint_steps": 56,
     "check_question": 71,
     "all_fields": 51
+  },
+  "quality-v7": {
+    "diagnosis": 63,
+    "hint_steps": 53,
+    "check_question": 68,
+    "all_fields": 48
   }
 }
