@@ -194,8 +194,11 @@ class LlamaCppBackend:
         from app.retrieval import answer as retrieve_answer
         from app.worked_methods import worked_answer
         from app.science_methods import chemistry, informatics
+        from app.math_methods import math_answer
         worked = None
-        if row["subject"] == "chemistry":
+        if row["subject"] == "math":
+            worked = math_answer(row)
+        elif row["subject"] == "chemistry":
             worked = chemistry(row)
         elif row["subject"] == "informatics":
             worked = informatics(row)

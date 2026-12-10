@@ -13,3 +13,4 @@ Codex also implemented the v5 experimental method retrieval, validation and CPU 
 Codex implemented the v6 numerical error checks, recurring formulation index and bilingual textbook principles, and evaluated the candidate locally.
 Codex implemented and tested the v7 bilingual subject methods and compared their responses against v6.
 Codex implemented and tested the five v8 bilingual methods and compared CPU latency and answer content.
+For v9 Codex implemented the monomial integral and logarithmic inequality checks, refined combustion and implication feedback, and compared v8 and v9 on check.csv and the reserved split of train.csv.
