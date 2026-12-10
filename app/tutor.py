@@ -283,7 +283,8 @@ class LlamaCppBackend:
         if worked is not None:
             return json.dumps(worked, ensure_ascii=False)
         from app.unit_relations import answer as unit_relation
-        checked = unit_relation(row)
+        from app.quantity_feedback import answer as quantity_feedback
+        checked = quantity_feedback(row) or unit_relation(row)
         if checked:
             return json.dumps(checked, ensure_ascii=False)
         retrieved = retrieve_answer(self, row)
