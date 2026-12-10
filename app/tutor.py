@@ -191,6 +191,10 @@ class LlamaCppBackend:
 
     def generate(self, row: dict, fewshot: list[dict]) -> str:
         from app.methods import select
+        from app.retrieval import answer as retrieve_answer
+        retrieved = retrieve_answer(self, row)
+        if retrieved is not None:
+            return retrieved
         selected = select(row)
         if selected:
             method, checks = selected

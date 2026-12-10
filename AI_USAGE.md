@@ -8,3 +8,5 @@ The original CSV files remain unchanged. Codex also assisted with the bilingual
 method cards, routing logic, notebook packaging and native CPU diagnostics in v4.
 The v4 service uses the previously trained Q4_K_M model. See README.md for the
 scope and limitations of local evaluation.
+
+Codex also implemented the v5 experimental method retrieval, validation and CPU benchmark. The index uses recurring instructional text from the public training split.
