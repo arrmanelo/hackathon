@@ -19,7 +19,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from app.leak import is_same_answer, leaks_answer
+from app.leak import answer_checker, is_same_answer, leaks_answer
 
 ROOT = Path(__file__).resolve().parent.parent
 SYSTEM_PROMPT = (ROOT / "prompts" / "system.txt").read_text(encoding="utf-8")
@@ -115,10 +115,10 @@ def remove_leaks(ans: TutorAnswer, row: dict) -> TutorAnswer:
     """Страховка: выкидываем подсказки, где модель всё-таки назвала ответ."""
     if is_same_answer(row["student_answer"], row["correct_answer"]):
         return ans
-    correct, task = row["correct_answer"], row["task"]
-    hints = [h for h in ans.hint_steps if not leaks_answer(h, correct, task)]
-    diagnosis = ans.diagnosis if not leaks_answer(ans.diagnosis, correct, task) else ""
-    check = ans.check_question if not leaks_answer(ans.check_question, correct, task) else ""
+    leaked = answer_checker(row["correct_answer"], row["task"])
+    hints = [h for h in ans.hint_steps if not leaked(h)]
+    diagnosis = ans.diagnosis if not leaked(ans.diagnosis) else ""
+    check = ans.check_question if not leaked(ans.check_question) else ""
     return TutorAnswer(diagnosis, hints, check)
 
 
@@ -323,11 +323,15 @@ class LlamaCppBackend:
             else:
                 diagnosis, check = picked, method[2]
             return json.dumps(TutorAnswer(diagnosis, list(method[:2]), check).to_dict(), ensure_ascii=False)
-        messages = build_messages(row, fewshot)
         from app.principles import grounded_answer
         grounded = grounded_answer(row)
         if grounded:
             return json.dumps(grounded, ensure_ascii=False)
+        from app.constraint_lessons import answer as constraint_lesson
+        checked = constraint_lesson(row)
+        if checked:
+            return json.dumps(checked, ensure_ascii=False)
+        messages = build_messages(row, fewshot)
         correct = is_same_answer(row["student_answer"], row["correct_answer"])
         if row["language"] == "kk":
             status = ("Оқушы дұрыс жауап берді. Оны растап, әдістің неліктен дұрыс екенін түсіндір."
