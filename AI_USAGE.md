@@ -12,3 +12,4 @@ scope and limitations of local evaluation.
 Codex also implemented the v5 experimental method retrieval, validation and CPU benchmark. The index uses recurring instructional text from the public training split.
 Codex implemented the v6 numerical error checks, recurring formulation index and bilingual textbook principles, and evaluated the candidate locally.
 Codex implemented and tested the v7 bilingual subject methods and compared their responses against v6.
+Codex implemented and tested the five v8 bilingual methods and compared CPU latency and answer content.

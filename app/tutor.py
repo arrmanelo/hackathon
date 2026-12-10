@@ -193,7 +193,14 @@ class LlamaCppBackend:
         from app.methods import select
         from app.retrieval import answer as retrieve_answer
         from app.worked_methods import worked_answer
-        worked = worked_answer(row)
+        from app.science_methods import chemistry, informatics
+        worked = None
+        if row["subject"] == "chemistry":
+            worked = chemistry(row)
+        elif row["subject"] == "informatics":
+            worked = informatics(row)
+        if worked is None:
+            worked = worked_answer(row)
         if worked is not None:
             return json.dumps(worked, ensure_ascii=False)
         retrieved = retrieve_answer(self, row)
