@@ -1,5 +1,6 @@
 """Lessons where the direction of a change or the last operation matters."""
 import re
+from decimal import Decimal, localcontext
 from fractions import Fraction
 
 from app.verified_steps import explain
@@ -11,6 +12,37 @@ def decimals(pattern, text):
 
 
 VALUE = r"(?<![\d.,])([+−-]?\d{1,6}(?:[.,]\d{1,4})?)"
+
+
+def concentration_after_time(row,t):
+    if not re.search("первого порядка|бірінші ретті", t) or not re.search("концентрацию через|кейінгі концентрация",t):
+        return
+    rate = re.findall(VALUE + r"\s*мин(?:⁻¹|\^-1)(?!\d)",t)
+    initial = re.findall(r"(?:начальная концентрация|бастапқы концентрация)\s+" + VALUE + r"\s*моль/л\b",t)
+    elapsed = re.findall(VALUE + r"\s*мин(?:ут\w*)?(?![⁻^\w])",t)
+    precision = re.search("тысячных|мыңдыққа|сотых|жүздікке|десятых|ондыққа",t)
+    if not precision or any(len(x)!=1 for x in (rate,initial,elapsed)):
+        return
+    k,c,time = (Decimal(x[0].replace(",",".").replace("−","-")) for x in (rate,initial,elapsed))
+    if min(k,c,time)<=0 or k*time>100:
+        return
+    places = {"тысячных":3,"мыңдыққа":3,"сотых":2,"жүздікке":2,"десятых":1,"ондыққа":1}[precision[0]]
+    unit = Decimal(1).scaleb(-places)
+    with localcontext() as ctx:
+        ctx.prec = 40
+        exact = Fraction((c*(-k*time).exp()).quantize(unit))
+        linear = Fraction((c*(1-k*time)).quantize(unit))
+    return explain(row,exact,linear,(
+        "Свяжи концентрацию в конце интервала с её начальным значением.",
+        "Твоё значение получается при линейном уменьшении концентрации. В реакции первого порядка скорость убывает вместе с концентрацией.",
+        "Запиши c(t) = c₀·exp(−kt). Проверь единицы: если k дано в обратных минутах, время подставь в минутах.",
+        "Вычисли произведение kt, возьми экспоненту с отрицательным показателем и умножь на начальную концентрацию. Округли в самом конце.",
+        "За следующий такой же интервал концентрация уменьшится на ту же долю или на ту же абсолютную величину?"),(
+        "Уақыт аралығының соңындағы концентрацияны бастапқы концентрациямен байланыстыр.",
+        "Сенің мәнің концентрация уақытқа тәуелді сызықты түрде кемігенде шығады. Бірінші ретті реакцияда концентрация азайған сайын реакция да баяулайды.",
+        "c(t) = c₀·exp(−kt) заңын жаз. Егер k кері минутпен берілсе, уақытты минутпен ал.",
+        "kt көбейтіндісін тап. Теріс көрсеткішпен экспонентаны есептеп, бастапқы концентрацияға көбейт. Тек соңында дөңгелекте.",
+        "Келесі дәл сондай уақыт аралығында концентрацияның бірдей үлесі жұмсала ма, әлде ол бірдей абсолют шамаға азая ма?"))
 
 
 def mixed_voltage(row,t):

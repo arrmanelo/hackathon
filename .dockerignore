@@ -3,6 +3,7 @@
 !requirements.txt
 !app/
 !app/*.py
+!app/*.json
 !prompts/
 !prompts/**
 !data/

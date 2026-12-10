@@ -3,7 +3,8 @@ import re
 from fractions import Fraction
 
 from app.verified_steps import explain, number
-from app.directed_methods import (consumed_fraction, decay_loss, hess_path, isotope_fraction,
+from app.ratios_and_codes import dilution, mean_speed, padded_raster, price, sine_product, spring, symbol_width
+from app.directed_methods import (concentration_after_time, consumed_fraction, decay_loss, hess_path, isotope_fraction,
                                   mixed_voltage, photoelectron, prefix_range, rank_one, reverse_equilibrium)
 from app.physical_quantities import carnot, chain_rule, diffraction, molality, subnet
 
@@ -288,10 +289,10 @@ def recursive_calls(row, t):
 
 
 METHODS = {
-    "math": (geometric_sum, log_integral, observed_white, chain_rule, rank_one),
-    "physics": (buoyancy, ideal_gas, carnot, diffraction, decay_loss, photoelectron, mixed_voltage),
-    "informatics": (nested_loop, message_bytes, unsigned, recursive_calls, subnet, prefix_range),
-    "chemistry": (copper, chloride, oxygen, ideal_gas, molality, hess_path, reverse_equilibrium, consumed_fraction, isotope_fraction),
+    "math": (geometric_sum, log_integral, observed_white, chain_rule, rank_one, price, sine_product),
+    "physics": (buoyancy, ideal_gas, carnot, diffraction, decay_loss, photoelectron, mixed_voltage, mean_speed, spring),
+    "informatics": (nested_loop, message_bytes, unsigned, recursive_calls, subnet, prefix_range, symbol_width, padded_raster),
+    "chemistry": (copper, chloride, oxygen, ideal_gas, molality, hess_path, reverse_equilibrium, consumed_fraction, isotope_fraction, dilution, concentration_after_time),
 }
 
 
