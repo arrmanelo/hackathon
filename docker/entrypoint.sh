@@ -16,7 +16,7 @@ LLAMA_BIN="${LLAMA_BIN:-/app/llama-server}"
 command -v "${LLAMA_BIN}" >/dev/null 2>&1 || LLAMA_BIN="$(command -v llama-server)"
 
 "${LLAMA_BIN}" -m "${MODEL_PATH}" --host 127.0.0.1 --port 8081 \
-  -t "${LLAMA_THREADS}" -np 1 -c 3072 -b 128 -ub 64 --no-repack --ctx-checkpoints 0 --cache-ram 0 --log-disable &
+  -t "${LLAMA_THREADS}" -np 1 -c 3072 -b 128 -ub 32 --no-repack --ctx-checkpoints 0 --cache-ram 0 --log-disable &
 
 # ждём, пока модель загрузится (лимит по ТЗ — 60 секунд)
 for _ in $(seq 1 60); do

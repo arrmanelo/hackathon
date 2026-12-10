@@ -247,9 +247,10 @@ class LlamaCppBackend:
         from app.mixtures_echo import answer as mixtures_echo
         from app.row_storage import answer as row_storage
         from app.counting_motion import answer as counting_motion
+        from app.topic_steps import answer as topic_steps
         started = time.monotonic()
         diagnose = science_diagnosis if row["subject"] in ("physics", "chemistry") else discrete_diagnosis
-        assessed = mixtures_echo(row) or row_storage(row) or counting_motion(row) or diagnose(row)
+        assessed = topic_steps(row) or mixtures_echo(row) or row_storage(row) or counting_motion(row) or diagnose(row)
         if assessed is not None:
             return json.dumps(assessed, ensure_ascii=False)
         if row["subject"] in ("math", "physics"):
