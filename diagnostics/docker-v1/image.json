@@ -1,0 +1,77 @@
+﻿[
+    {
+        "Id": "sha256:85efb3c866e0048ff68c86af84902ac14e7063399981cc0e26aec5a310ffb2c5",
+        "RepoTags": [
+            "ai-tutor:v1"
+        ],
+        "RepoDigests": [
+            "ai-tutor@sha256:85efb3c866e0048ff68c86af84902ac14e7063399981cc0e26aec5a310ffb2c5"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-09T13:58:37.809314552Z",
+        "Config": {
+            "ExposedPorts": {
+                "8000/tcp": {}
+            },
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LD_LIBRARY_PATH=/opt/llama/bin-dir",
+                "BASE_MODEL_PATH=/opt/models/base.gguf",
+                "LLAMA_TAG=b13075",
+                "TUTOR_BACKEND=llamacpp",
+                "MODEL_PATH=/srv/tutor/models/model.gguf",
+                "LLAMA_URL=http://127.0.0.1:8081",
+                "LLAMA_THREADS=4",
+                "FEWSHOT_K=0"
+            ],
+            "Entrypoint": [
+                "/entrypoint.sh"
+            ],
+            "WorkingDir": "/srv/tutor",
+            "Labels": {
+                "org.opencontainers.image.description": "AI Hackathon base image: llama.cpp b13075 + Qwen3.5-0.8B (GGUF q8_0)",
+                "org.opencontainers.image.source": "https://github.com/Pavlentiyys/ai-hackathon-example",
+                "org.opencontainers.image.version": "24.04"
+            }
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 3553087766,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:2dbe8c98febd7694a110964da523db76d0540c7a6477b38c2f25122d81b5b24a",
+                "sha256:df227d6694a7b439b239a645f139bc1246ce0c0e3dedfac8d5680fbd681f87f3",
+                "sha256:c03daa3dd17e55d31ceca40f69a0891f6428f0ddf1d5b564462558d84a339fdd",
+                "sha256:c8b4b61351ac07ef6a870298ef66ad5d16690cce5ad0464b95ae87d2af33b67d",
+                "sha256:e0ca2700d7b24b215c7b5d0b8a2a14ab2bb77fd9981048820f940f22db64f2f1",
+                "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+                "sha256:8b19afa23ac93eb1152e9f8f8e6bf3ad07fc91a49104d3b91e3e8a5c206fd91c",
+                "sha256:a2f170baa3ee7d1f2f0123d61ecaf302787a881ba75ed98bea15d49809554f40",
+                "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+                "sha256:deacc9192a9aa115b6afcfa4590dd8cf82a28d23b3c5c33d4f78f85b782c3bfc",
+                "sha256:c844a9cc48f2e020c701af47d1a9e9d1e55d3d232cda99118915d6f6f01b40ba",
+                "sha256:6be031a1614de5269a1b2969a9d40737b5074b9a9017547cd2cafcdec81baf14",
+                "sha256:b445a22663f80c8e7776fc574a82578ae91ef9f2920cb4cf7c6635ad2981a014",
+                "sha256:2b6e332d7c6df97bffd7f7d13be88529f0a385da0db598232757a24c77ef4171",
+                "sha256:fecf3c4bedf8fa3df9f4b6f1cba6c4152cbe0ecb864d8d41bb4253abd3534522"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-09T13:58:37.959166032Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:85efb3c866e0048ff68c86af84902ac14e7063399981cc0e26aec5a310ffb2c5",
+            "size": 856
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "iyc9r0sev98s9fl2snyyxjaqc",
+                    "CreatedAt": "2026-12-09T13:58:37.989200488Z"
+                }
+            ]
+        }
+    }
+]

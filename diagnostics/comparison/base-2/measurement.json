@@ -1,0 +1,13 @@
+﻿{
+    "benchmark_wall_seconds":  728.33730759999992,
+    "variant":  "base",
+    "cpu_limit":  4,
+    "startup_seconds":  3.5195950999999996,
+    "run":  2,
+    "readonly":  true,
+    "fewshot":  2,
+    "network":  "none",
+    "memory_peak_bytes":  438964224,
+    "model_path":  "/opt/models/base.gguf",
+    "memory_limit_bytes":  8589934592
+}

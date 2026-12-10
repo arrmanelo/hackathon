@@ -1,0 +1,239 @@
+﻿[
+    {
+        "Id": "1817cda94f1c61355c6c18b1bd69aa69cb84076fd8d3090e3115bb4f7dab9b62",
+        "Created": "2026-12-09T14:50:34.682759909Z",
+        "Path": "/entrypoint.sh",
+        "Args": [],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 1050,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-12-09T14:50:34.764967864Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:85efb3c866e0048ff68c86af84902ac14e7063399981cc0e26aec5a310ffb2c5",
+        "ResolvConfPath": "/var/lib/docker/containers/1817cda94f1c61355c6c18b1bd69aa69cb84076fd8d3090e3115bb4f7dab9b62/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/1817cda94f1c61355c6c18b1bd69aa69cb84076fd8d3090e3115bb4f7dab9b62/hostname",
+        "HostsPath": "/var/lib/docker/containers/1817cda94f1c61355c6c18b1bd69aa69cb84076fd8d3090e3115bb4f7dab9b62/hosts",
+        "LogPath": "",
+        "Name": "/tutor-compare-20261209-193153-base-2",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "local",
+                "Config": {}
+            },
+            "NetworkMode": "none",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": true,
+            "SecurityOpt": null,
+            "Tmpfs": {
+                "/tmp": "size=512m"
+            },
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 8589934592,
+            "NanoCpus": 4000000000,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "0-3",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 8589934592,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": null,
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "Mounts": [
+                {
+                    "Type": "bind",
+                    "Source": "C:\\Users\\arman\\Documents\\Codex\\2026-10-30\\tmp\\docker-eval",
+                    "Target": "/opt/eval",
+                    "ReadOnly": true
+                },
+                {
+                    "Type": "bind",
+                    "Source": "C:\\Users\\arman\\Desktop\\ai-hackathon-example\\app",
+                    "Target": "/srv/tutor/app",
+                    "ReadOnly": true
+                }
+            ],
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\arman\\Documents\\Codex\\2026-10-30\\tmp\\docker-eval",
+                "Destination": "/opt/eval",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "C:\\Users\\arman\\Desktop\\ai-hackathon-example\\app",
+                "Destination": "/srv/tutor/app",
+                "Mode": "",
+                "RW": false,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "1817cda94f1c",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "8000/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "MODEL_PATH=/opt/models/base.gguf",
+                "FEWSHOT_K=2",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LD_LIBRARY_PATH=/opt/llama/bin-dir",
+                "BASE_MODEL_PATH=/opt/models/base.gguf",
+                "LLAMA_TAG=b13075",
+                "TUTOR_BACKEND=llamacpp",
+                "LLAMA_URL=http://127.0.0.1:8081",
+                "LLAMA_THREADS=4"
+            ],
+            "Cmd": null,
+            "Image": "ai-tutor:v1",
+            "Volumes": null,
+            "WorkingDir": "/srv/tutor",
+            "Entrypoint": [
+                "/entrypoint.sh"
+            ],
+            "Labels": {
+                "org.opencontainers.image.description": "AI Hackathon base image: llama.cpp b13075 + Qwen3.5-0.8B (GGUF q8_0)",
+                "org.opencontainers.image.source": "https://github.com/Pavlentiyys/ai-hackathon-example",
+                "org.opencontainers.image.version": "24.04"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "d7e46720ec34cfa11eda80e7c4b9a85ab563c5cea52f7cb6726aa99a34f6ea95",
+            "SandboxKey": "/var/run/docker/netns/d7e46720ec34",
+            "Ports": {},
+            "Networks": {
+                "none": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "0e3cf0805b0d8dbfaf52b74dd5f05a93d5c2cdd7d38b8cb0040fb904699768e4",
+                    "EndpointID": "4c3c70312befd98e84d6a142e99c7f5228354743ce094880c3217bcc26216d8a",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "MacAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:dbb013955ea40abd27112655e7600e7b3a32a65fc2a033402aab3996f0ce87ac",
+            "size": 3142,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    }
+]
