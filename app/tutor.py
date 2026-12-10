@@ -97,6 +97,8 @@ def parse_answer(raw: str) -> TutorAnswer | None:
         data = json.loads(match.group(0))
     except json.JSONDecodeError:
         return None
+    if not isinstance(data, dict):
+        return None
     hints = data.get("hint_steps", [])
     if isinstance(hints, str):
         hints = [hints]
@@ -196,6 +198,19 @@ class LlamaCppBackend:
                 messages[-1]["content"] += "\n" + ("Әдіс: " if row["language"] == "kk" else "Метод: ") + hint
         resp = self.requests.post(self.url, timeout=60, json={
             "messages": messages,
+            "response_format": {"type": "json_schema", "json_schema": {
+                "name": "tutor_answer", "schema": {
+                    "type": "object",
+                    "properties": {
+                        "diagnosis": {"type": "string", "minLength": 1},
+                        "hint_steps": {"type": "array", "minItems": 2, "maxItems": 4,
+                                       "items": {"type": "string", "minLength": 1}},
+                        "check_question": {"type": "string", "minLength": 1}
+                    },
+                    "required": ["diagnosis", "hint_steps", "check_question"],
+                    "additionalProperties": False
+                }
+            }},
             "temperature": 0, "max_tokens": self.max_tokens,
             # Qwen3.5 по умолчанию «думает» перед ответом; репетитору это не нужно
             "chat_template_kwargs": {"enable_thinking": False},
