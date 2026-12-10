@@ -36,3 +36,5 @@ For v20 Codex authored and tested bilingual teaching methods using exact arithme
 For v21 Codex used the previous eight-task reserve as a development set, wrote six RU/KK transfer problems, and tested a fallback for three mathematical and scientific methods. The code verifies an exact result before issuing hints. The open benchmark was repeated with identical weights and CPU limits. A separate control sample excludes topics from the prior three quality reviews.
 
 For v22 Codex implemented five bilingual numerical methods, wrote transfer and regression cases, and reviewed Docker service outputs. The eight previous failures became development examples. A separate eight-row sample excluded all five development topics. The content grades in diagnostics/v22 are local assessments.
+
+For v23 Codex examined six incomplete explanations, wrote and tested bilingual hints for the direction of a calculation, and reviewed the actual HTTP responses. Transfer examples and additional records from the local 500-task diagnostic set were used to evaluate the service. No additional model was trained.

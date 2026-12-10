@@ -1,0 +1,14 @@
+*
+!Dockerfile
+!requirements.txt
+!app/
+!app/*.py
+!prompts/
+!prompts/**
+!data/
+!data/train.csv
+!docker/
+!docker/entrypoint.sh
+!models/
+!models/model.gguf
+**/__pycache__/
