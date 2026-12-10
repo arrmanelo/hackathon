@@ -13,13 +13,30 @@ SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
 
 def composition(formula):
     plain = formula.translate(SUBSCRIPTS)
-    terms = re.findall(r"([A-Z][a-z]?)(\d*)", plain)
-    if "".join(e+n for e,n in terms) != plain or any(e not in ATOMIC_MASS for e,n in terms):
+    tokens = re.findall(r"[A-Z][a-z]?|[()]|[1-9][0-9]*", plain)
+    if len(plain) > 100 or "".join(tokens) != plain:
         return {}
-    atoms = {}
-    for element, count in terms:
-        atoms[element] = atoms.get(element, 0) + int(count or "1")
-    return atoms
+    stack = [{}]
+    i = 0
+    while i < len(tokens):
+        token = tokens[i]
+        i += 1
+        if token == "(":
+            stack.append({})
+            continue
+        if token == ")" and len(stack) > 1 and stack[-1]:
+            group = stack.pop()
+        elif token in ATOMIC_MASS:
+            group = {token: 1}
+        else:
+            return {}
+        count = 1
+        if i < len(tokens) and tokens[i].isdigit():
+            count = int(tokens[i])
+            i += 1
+        for element, n in group.items():
+            stack[-1][element] = stack[-1].get(element, 0) + n * count
+    return stack[0] if len(stack) == 1 else {}
 
 
 def near(text, expected, tolerance):
@@ -30,14 +47,16 @@ def near(text, expected, tolerance):
 
 
 def particles(row, task):
-    if not re.search(r"сколько молекул|неше молекула",task,re.I) or "10²³" not in task:
+    if not re.search(r"сколько\s+(?:молекул|формульных единиц)|неше\s+(?:молекула|формулалық бірлік)",task,re.I) or "10²³" not in task:
         return None
-    formula = re.search(r"\(([A-Z][A-Za-z₀-₉0-9]+)\)",task)
+    candidates = {m[0] for m in re.finditer(r"(?<![A-Za-z])(?:[A-Z][a-z]?[₀-₉0-9]*|\((?:[A-Z][a-z]?[₀-₉0-9]*)+\)[₀-₉0-9]+)+", task)
+                  if composition(m[0]) and m[0] not in {"N", "A"}}
     grams = re.findall(r"(?<![-−\d])(\d+(?:[,.]\d+)?)\s*г\b",task)
     const = re.search(r"N_A\s*=\s*(\d+(?:[,.]\d+)?)\s*[·×]\s*10²³",task)
-    if not formula or len(grams)!=1 or not const:
+    if len(candidates) != 1 or len(grams)!=1 or not const:
         return None
-    atoms = composition(formula[1])
+    formula = candidates.pop()
+    atoms = composition(formula)
     mass = float(grams[0].replace(",","."))
     molar = sum(ATOMIC_MASS[e]*n for e,n in atoms.items())
     avogadro = float(const[1].replace(",","."))
@@ -46,20 +65,22 @@ def particles(row, task):
     flipped = near(row["student_answer"],avogadro*molar/mass,.00501)
     return make(row, (
         "Полученное число соответствует перевёрнутому отношению M/m. Проверь единицы." if flipped else "Проверь переход от массы к количеству вещества и от молей к частицам.",
-        f"По индексам в {formula[1]} сложи атомные массы с учётом числа атомов. Это молярная масса M.",
+        f"В формуле {formula} посчитай атомы каждого элемента. Индекс за скобкой умножает всю группу. Сложи их массы, чтобы найти молярную массу M.",
         "Раздели массу образца на M, чтобы получить моли. Умножь количество молей на постоянную Авогадро и запиши коэффициент при указанной степени десяти.",
-        "Если массу того же вещества удвоить, как изменится число молекул?"), (
+        "Если массу того же вещества удвоить, как изменится число частиц?"), (
         "Шыққан сан M/m қатынасына сәйкес келеді. Өлшем бірліктерін тексер." if flipped else "Массадан зат мөлшеріне, одан бөлшектер санына қалай өткеніңді тексер.",
-        f"{formula[1]} формуласындағы индекстерді ескеріп, атомдық массаларды қос. Осылай молярлық масса M табылады.",
+        f"{formula} формуласында жақшадан кейінгі индекс бүкіл топқа қатысты. Әр элементтің атом санын ескеріп, молярлық массаны тап.",
         "Үлгінің массасын M-ге бөліп, зат мөлшерін тап. Оны Авогадро тұрақтысына көбейтіп, сұралған ондық дәреженің алдындағы коэффициентті жаз.",
-        "Осы заттың массасын екі есе арттырса, молекулалар саны қалай өзгереді?"))
+        "Осы заттың массасын екі есе арттырса, бөлшектер саны қалай өзгереді?"))
 
 
 def chemistry(row):
     task = row["task"]
     text = task.casefold()
-    if "молекул" in text:
-        return particles(row, task)
+    if "молекул" in text or "формульн" in text or "формулалық" in text:
+        result = particles(row, task)
+        if result:
+            return result
     if ("энтальпи" in text and re.search(r"образования|түзілу",text)
             and re.search(r"сгорани|жанған|жануы",text) and re.search(r"теплот|жылу",text)):
         fuels = re.findall(r"(?<![A-Za-z])C[₂-₉2-9]*H[₀-₉0-9]+(?![A-Za-z₀-₉0-9])", task)

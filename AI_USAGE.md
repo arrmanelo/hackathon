@@ -22,3 +22,5 @@ For v11 and v12 Codex extended and tested bilingual curriculum methods. Previous
 In v13 Codex reviewed incomplete explanations from the public check set, implemented general subject methods, and tested them on alternate wording and inputs. The public set is a regression set for this revision. Local content reviews are separate from the organizer's score on unseen problems.
 
 In v14 Codex helped diagnose the nine failures on the ten-task development set, implement general bilingual methods, write counterexamples and run local CPU benchmarks. Independent Codex reviewers graded actual responses and prepared 16 fresh exercises for a blinded comparison. The exercises and reviewer notes serve only for evaluation. The served model is the same team-trained Kaggle Q4_K_M file used for the v13 comparison.
+
+For v15 Codex implemented and tested additional subject methods, wrote eight paired diagnostic requests and reviewed changes in the actual Docker responses. The previous stress sets were reused during development. Their ratings are local and do not constitute an independent estimate on unseen problems.
