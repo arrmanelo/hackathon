@@ -148,7 +148,7 @@ def _palette(row, task):
     if re.search(r"сжа[тл]|сығыл|қысыл|заголов|тақырып|выравнив|турала|прозрач|мөлдір", task):
         return None
     size = re.search(r"\b(\d{1,6})\s*[×xх*]\s*(\d{1,6})\b", task)
-    colors = re.search(r"\b(\d{1,9})\s*(?:цвет|түст)", task)
+    colors = re.search(r"\b(\d{1,9})\s*(?:цвет|түс\b|түст)", task)
     if not size or not colors or not re.search(r"кбайт|кибайт|киб\b", task):
         return None
     width, height, levels = int(size[1]), int(size[2]), int(colors[1])

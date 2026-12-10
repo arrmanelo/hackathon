@@ -18,7 +18,9 @@ RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 ENV TUTOR_BACKEND=llamacpp \
     MODEL_PATH=/srv/tutor/models/model.gguf \
     LLAMA_URL=http://127.0.0.1:8081 \
-    LLAMA_THREADS=4 \
+    LLAMA_THREADS=3 \
+    LLAMA_ARG_THREADS_BATCH=4 \
+    GOMP_SPINCOUNT=600 \
     FEWSHOT_K=0
 
 EXPOSE 8000

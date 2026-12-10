@@ -15,6 +15,7 @@ import csv
 import json
 import os
 import re
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -241,6 +242,13 @@ class LlamaCppBackend:
         from app.computing13 import answer as computing_lesson
         from app.electrochemistry import answer as cathode_lesson
         from app.quantitative13 import answer as quantitative_lesson
+        from app.science14 import answer as science_diagnosis
+        from app.mathcs14 import answer as discrete_diagnosis
+        started = time.monotonic()
+        diagnose = science_diagnosis if row["subject"] in ("physics", "chemistry") else discrete_diagnosis
+        assessed = diagnose(row)
+        if assessed is not None:
+            return json.dumps(assessed, ensure_ascii=False)
         if row["subject"] in ("math", "physics"):
             specific = quantitative_lesson(row)
         elif row["subject"] == "informatics":
@@ -311,18 +319,22 @@ class LlamaCppBackend:
         if row["language"] == "kk":
             status = ("Оқушы дұрыс жауап берді. Оны растап, әдістің неліктен дұрыс екенін түсіндір."
                       if correct else "Оқушының жауабы қате. Оның жазбаған есептеу қадамдарын ойдан шығарма.")
-            instruction = "Нақты ережені ата, оны есептегі шамаларға қолдануды көрсет. Соңында осы әдісті тексеретін сұрақ қой."
+            instruction = ("Қай шаманы табу керек? Оқушының санын аралық шамамен салыстыр. "
+                           "Екеуі сәйкес болса, қай қадам қалғанын айт. Себебі белгісіз болса, тексеру жолын бер. "
+                           "Шарттағы шектеулерді сақта. Екі қысқа қадам және бір тексеру сұрағын жаз.")
         else:
             status = ("Ученик ответил верно. Подтверди это и объясни, почему метод работает."
                       if correct else "Ученик ответил неверно. Не приписывай ему действий, которых он не описал.")
-            instruction = "Назови применимое правило, покажи, как использовать его с данными задачи, и задай вопрос для проверки этого шага."
+            instruction = ("Определи, какая величина требуется. Сопоставь число ученика с промежуточным результатом. "
+                           "Если они совпали, объясни пропущенный переход. Если причина неоднозначна, предложи проверку. "
+                           "Сохрани ограничения условия. Дай два коротких шага и вопрос, проверяющий этот переход.")
         messages[-1]["content"] += "\n" + status + " " + instruction
-        if os.getenv("METHOD_HINT") == "1":
+        if os.getenv("METHOD_HINT", "1") == "1":
             from app.guidance import method_hint
             hint = method_hint(row)
             if hint:
                 messages[-1]["content"] += "\n" + ("Әдіс: " if row["language"] == "kk" else "Метод: ") + hint
-        resp = self.requests.post(self.url, timeout=60, json={
+        request = {
             "messages": messages,
             "response_format": {"type": "json_schema", "json_schema": {
                 "name": "tutor_answer", "schema": {
@@ -340,9 +352,26 @@ class LlamaCppBackend:
             "temperature": 0, "max_tokens": self.max_tokens,
             # Qwen3.5 по умолчанию «думает» перед ответом; репетитору это не нужно
             "chat_template_kwargs": {"enable_thinking": False},
-        })
+        }
+        resp = self.requests.post(self.url, timeout=30, json=request)
         resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]
+        choice = resp.json()["choices"][0]
+        raw = choice["message"]["content"]
+        parsed = parse_answer(raw)
+        if parsed and parsed.diagnosis and len(parsed.hint_steps) >= 2 and parsed.check_question:
+            return raw
+        remaining = 26 - (time.monotonic() - started)
+        if remaining < 6:
+            return raw
+        messages[-1]["content"] += (" Әр өрісті бір қысқа сөйлеммен аяқта." if row["language"] == "kk"
+                                    else " Заполни каждое поле одним коротким законченным предложением.")
+        request["max_tokens"] = self.max_tokens + 96
+        try:
+            retry = self.requests.post(self.url, timeout=remaining, json=request)
+            retry.raise_for_status()
+        except self.requests.RequestException:
+            return raw
+        return retry.json()["choices"][0]["message"]["content"]
 
 
 BACKENDS = {"rule": RuleBackend, "hf": HFBackend, "llamacpp": LlamaCppBackend}

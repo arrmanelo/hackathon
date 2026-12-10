@@ -36,7 +36,7 @@ def build():
         cells.append({"cell_type": "code", "metadata": {}, "execution_count": None,
                       "outputs": [], "source": source.splitlines(True)})
 
-    md("""# AI tutor v13 — Qwen3.5-0.8B LoRA
+    md("""# AI tutor v14 — Qwen3.5-0.8B LoRA
 Kaggle: **Internet ON, GPU T4 x2**. Only one GPU is used. Run All from top to bottom.
 The notebook contains the source and public training data; no private input dataset is needed.
 Organizer template commit: `2068425a582d42f4bec772ca55476cdec0331250`.
@@ -76,7 +76,7 @@ run(PY, "-c", "import torch; from transformers import Trainer, Qwen3_5ForCausalL
 PAYLOAD = "''' + encoded + '''"
 raw = base64.b64decode(PAYLOAD)
 assert hashlib.sha256(raw).hexdigest() == "''' + sha + '''"
-root = pathlib.Path("/kaggle/working/ai-tutor-v13")
+root = pathlib.Path("/kaggle/working/ai-tutor-v14")
 root.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(io.BytesIO(raw)) as archive:
     for name in archive.namelist():
@@ -145,7 +145,7 @@ Save a public Kaggle version with its outputs for reproducibility.
                  "language_info": {"name": "python", "version": "3.11"}}, "nbformat": 4, "nbformat_minor": 4}
     text = json.dumps(notebook, ensure_ascii=False, indent=1)
     assert len(text.encode()) < 950_000, "Keep safely below Kaggle's source size limit"
-    path = ROOT / "kaggle/train_v13.ipynb"
+    path = ROOT / "kaggle/train_v14.ipynb"
     path.parent.mkdir(exist_ok=True)
     path.write_text(text, encoding="utf-8")
     print(path, len(text.encode()), "bytes; snapshot", len(data), "bytes")

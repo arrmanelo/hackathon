@@ -20,3 +20,5 @@ For v10 Codex added bilingual subject lessons and a conservative route for recur
 For v11 and v12 Codex extended and tested bilingual curriculum methods. Previously observed stress-test topics informed these changes. The stress test and quality reviews are stored separately. v12 also verifies CPU execution without weight repacking.
 
 In v13 Codex reviewed incomplete explanations from the public check set, implemented general subject methods, and tested them on alternate wording and inputs. The public set is a regression set for this revision. Local content reviews are separate from the organizer's score on unseen problems.
+
+In v14 Codex helped diagnose the nine failures on the ten-task development set, implement general bilingual methods, write counterexamples and run local CPU benchmarks. Independent Codex reviewers graded actual responses and prepared 16 fresh exercises for a blinded comparison. The exercises and reviewer notes serve only for evaluation. The served model is the same team-trained Kaggle Q4_K_M file used for the v13 comparison.
