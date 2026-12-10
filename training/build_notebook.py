@@ -54,12 +54,21 @@ def run(*args, cwd=None):
     print("RUN:", " ".join(map(str, args)), flush=True)
     subprocess.run(args, cwd=cwd, check=True)
 run("nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader")
-subprocess.run([sys.executable, "-m", "pip", "install", "virtualenv"], check=True)
-subprocess.run([sys.executable, "-m", "virtualenv", "/kaggle/working/tutor-venv"], check=True)
 torch_version = importlib.metadata.version("torch").split("+")[0]
-run(PY, "-m", "pip", "install", "--progress-bar", "off", "torch==" + torch_version,
-    "transformers==5.27.0", "peft==0.22.0", "accelerate==1.16.0",
-    "sentencepiece", "protobuf", "safetensors")
+pins = {"torch": torch_version, "transformers": "5.27.0", "peft": "0.22.0", "accelerate": "1.16.0"}
+probe = ("import importlib.metadata as m; "
+         f"assert all(m.version(k).split('+')[0] == v for k, v in {pins!r}.items()); "
+         "import torch, peft, sentencepiece, google.protobuf, safetensors; "
+         "from transformers import Trainer, Qwen3_5ForCausalLM")
+if pathlib.Path(PY).is_file() and subprocess.run([PY, "-c", probe]).returncode == 0:
+    print("Reusing installed training packages.", flush=True)
+else:
+    if not pathlib.Path(PY).is_file():
+        subprocess.run([sys.executable, "-m", "pip", "install", "virtualenv"], check=True)
+        subprocess.run([sys.executable, "-m", "virtualenv", "/kaggle/working/tutor-venv"], check=True)
+    run(PY, "-m", "pip", "install", "--no-cache-dir", "--progress-bar", "off",
+        *(name + "==" + version for name, version in pins.items()),
+        "sentencepiece", "protobuf", "safetensors", "wrapt")
 run(PY, "-m", "pip", "check")
 run(PY, "-c", "import torch; from transformers import Trainer, Qwen3_5ForCausalLM; import peft; assert torch.cuda.is_available(); print('READY: training imports and CUDA OK', flush=True)")
 ''')
@@ -78,6 +87,7 @@ with zipfile.ZipFile(io.BytesIO(raw)) as archive:
 run(sys.executable, "-m", "training.prepare_data", cwd=root)
 with (root / "environment.txt").open("w") as out:
     subprocess.run([PY, "-m", "pip", "freeze"], stdout=out, check=True)
+print("DATA READY. Next cell: Train.", flush=True)
 ''')
     md("## Train\nValidation loss is measured before and after training. It is not the hackathon score. Do not run the export cells if training fails.")
     code('''run(sys.executable, "-u", "-m", "training.train_lora", "--epochs", "1", cwd=root)
