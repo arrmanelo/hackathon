@@ -1,0 +1,15 @@
+Name:	python3
+VmHWM:	   54656 kB
+VmRSS:	   54624 kB
+RssAnon:	   38620 kB
+RssFile:	   16004 kB
+Name:	llama-server
+VmHWM:	  739996 kB
+VmRSS:	  739996 kB
+RssAnon:	  208696 kB
+RssFile:	  531300 kB
+Name:	sh
+VmHWM:	    1924 kB
+VmRSS:	    1924 kB
+RssAnon:	     112 kB
+RssFile:	    1812 kB

@@ -18,3 +18,5 @@ For v9 Codex implemented the monomial integral and logarithmic inequality checks
 For v10 Codex added bilingual subject lessons and a conservative route for recurring task forms. The local stress test is external to the training code and image.
 
 For v11 and v12 Codex extended and tested bilingual curriculum methods. Previously observed stress-test topics informed these changes. The stress test and quality reviews are stored separately. v12 also verifies CPU execution without weight repacking.
+
+In v13 Codex reviewed incomplete explanations from the public check set, implemented general subject methods, and tested them on alternate wording and inputs. The public set is a regression set for this revision. Local content reviews are separate from the organizer's score on unseen problems.

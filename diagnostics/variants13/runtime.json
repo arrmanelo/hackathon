@@ -1,0 +1,48 @@
+{
+  "threads": 3,
+  "before": {
+    "llamacpp:prompt_tokens_total": 0.0,
+    "llamacpp:prompt_tokens_cached_total": 0.0,
+    "llamacpp:prompt_seconds_total": 0.0,
+    "llamacpp:tokens_predicted_total": 0.0,
+    "llamacpp:tokens_predicted_seconds_total": 0.0,
+    "llamacpp:n_decode_total": 0.0,
+    "llamacpp:n_tokens_max": 0.0,
+    "llamacpp:spec_decode_num_draft_tokens_total": 0.0,
+    "llamacpp:spec_decode_num_accepted_tokens_total": 0.0,
+    "llamacpp:spec_decode_num_drafts_total": 0.0,
+    "llamacpp:prompt_tokens_seconds": 0.0,
+    "llamacpp:predicted_tokens_seconds": 0.0,
+    "llamacpp:requests_processing": 0.0,
+    "llamacpp:requests_deferred": 0.0,
+    "llamacpp:n_busy_slots_per_decode": 0.0
+  },
+  "after": {
+    "llamacpp:prompt_tokens_total": 556.0,
+    "llamacpp:prompt_tokens_cached_total": 0.0,
+    "llamacpp:prompt_seconds_total": 3.18467,
+    "llamacpp:tokens_predicted_total": 385.0,
+    "llamacpp:tokens_predicted_seconds_total": 11.1066,
+    "llamacpp:n_decode_total": 389.0,
+    "llamacpp:n_tokens_max": 515.0,
+    "llamacpp:spec_decode_num_draft_tokens_total": 0.0,
+    "llamacpp:spec_decode_num_accepted_tokens_total": 0.0,
+    "llamacpp:spec_decode_num_drafts_total": 0.0,
+    "llamacpp:prompt_tokens_seconds": 174.587,
+    "llamacpp:predicted_tokens_seconds": 34.4839,
+    "llamacpp:requests_processing": 0.0,
+    "llamacpp:requests_deferred": 0.0,
+    "llamacpp:n_busy_slots_per_decode": 1.0
+  },
+  "delta": {
+    "llamacpp:prompt_tokens_total": 556.0,
+    "llamacpp:prompt_tokens_cached_total": 0.0,
+    "llamacpp:prompt_seconds_total": 3.18467,
+    "llamacpp:tokens_predicted_total": 385.0,
+    "llamacpp:tokens_predicted_seconds_total": 11.1066,
+    "llamacpp:n_decode_total": 389.0,
+    "llamacpp:spec_decode_num_draft_tokens_total": 0.0,
+    "llamacpp:spec_decode_num_accepted_tokens_total": 0.0,
+    "llamacpp:spec_decode_num_drafts_total": 0.0
+  }
+}

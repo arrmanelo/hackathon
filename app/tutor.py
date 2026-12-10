@@ -238,6 +238,17 @@ class LlamaCppBackend:
         from app.probability import answer as probability_answer
         from app.mathphysics12 import answer as quantitative_answer
         from app.cheminfo12 import answer as science_answer
+        from app.computing13 import answer as computing_lesson
+        from app.electrochemistry import answer as cathode_lesson
+        from app.quantitative13 import answer as quantitative_lesson
+        if row["subject"] in ("math", "physics"):
+            specific = quantitative_lesson(row)
+        elif row["subject"] == "informatics":
+            specific = computing_lesson(row)
+        else:
+            specific = cathode_lesson(row)
+        if specific is not None:
+            return json.dumps(specific, ensure_ascii=False)
         worked = None
         if row["subject"] == "math":
             worked = math_answer(row)
